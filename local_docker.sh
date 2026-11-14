@@ -24,7 +24,7 @@ sudo docker run $D_OPTIONS \
 
 # run LLAMA:
 
-IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda13-b11977"
+IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda13-v1.0.0-b12359-b1b770d"
 
 # DEFAULTS:
 # --top-p 0.95
