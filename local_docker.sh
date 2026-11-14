@@ -2,7 +2,7 @@
 
 # First, run "dead" load on Vast.
 
-D_OPTIONS="-d --rm 
+D_OPTIONS="-d --rm \
  --device=nvidia.com/gpu=0 \
  -e NVIDIA_DRIVER_CAPABILITIES=compute,utility \
  -v /var/lib/docker/.cache/huggingface/hub:/root/.cache/huggingface/hub"
@@ -26,9 +26,13 @@ sudo docker run $D_OPTIONS \
 
 IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda13-b11977"
 
-LLM="--host 0.0.0.0  --port 8080  --api-key fursov \
-   --gpu-layers-draft all \
-   --top-p 0.95 --top-k 20 --temp 1.0 --min-p 0.00 --repeat-penalty 1.0"
+# DEFAULTS:
+# --top-p 0.95
+# --top-k 40
+# --temp 0.80
+# --min-p 0.05
+
+LLM="--host 0.0.0.0  --port 8080  --api-key fursov --top-k 20 --temp 1.0 --min-p 0.00"
 
 # https://huggingface.co/unsloth/Qwen3.8-27B-GGUF
 sudo docker run --name llama $D_OPTIONS -p 8080:8080 $IMAGE $LLM \
@@ -45,6 +49,31 @@ sudo docker run --name llama $D_OPTIONS --memory=85g --memory-swap=85g -p 8080:8
     --threads 10 \
     --ctx-size 131072 \
     -hf unsloth/Qwen3.8-Flash-Next-GGUF:UD-Q4_K_XL 
+
+
+# https://huggingface.co/BoldingBuilds/orcarouter_GLM-5.3-Flash-Uncensored-GGUF
+sudo docker run --name llama $D_OPTIONS -p 8080:8080 $IMAGE $LLM \
+   -hf BoldingBuilds/orcarouter_GLM-5.3-Flash-Uncensored-GGUF:IQ3_XXS \
+   --ctx-size 65536 \
+   --threads 10 \
+   --batch-size 4096 \
+   --ubatch-size 4096 \
+   --no-mmproj 1
+
+
+# https://huggingface.co/orcarouter/Qwen3.8-Flash-Next-Uncensored-GGUF
+sudo docker run --name llama $D_OPTIONS -p 8080:8080 $IMAGE $LLM \
+   -hf orcarouter/Qwen3.8-Flash-Next-Uncensored-GGUF:IQ4_XS-MTP \
+   --kv-unified-per-slot 196608 --parallel 4 --cache-type-k q8_0 --cache-type-v q8_0 \
+   --repeat-penalty 1.1 \
+   --cache-ram 65536 \
+   --threads 10 \
+   --batch-size 4096 \
+   --ubatch-size 4096 \
+   --no-mmproj \
+   --n-gpu-layers-draft 0
+# MTP not yet ready:  
+# https://github.com/ggml-org/llama.cpp/pull/30592
 
 
 sudo docker logs -f llama
