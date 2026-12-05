@@ -3,7 +3,7 @@
 # First, run "dead" load on Vast.
 
 D_OPTIONS="-d --rm \
- --device=nvidia.com/gpu=0 \
+ --device=nvidia.com/gpu=all \
  -e NVIDIA_DRIVER_CAPABILITIES=compute,utility \
  -v /var/lib/docker/.cache/huggingface/hub:/root/.cache/huggingface/hub"
 
@@ -15,7 +15,6 @@ D_OPTIONS="-d --rm \
 
 sudo docker run $D_OPTIONS --name ubuntu24 \
   nvidia/cuda:13.3.0-devel-ubuntu24.04 \
-  sleep infinity
   nvidia-smi -L
 
 sudo docker run $D_OPTIONS \
@@ -24,7 +23,7 @@ sudo docker run $D_OPTIONS \
 
 # run LLAMA:
 
-IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda13-v1.0.0-b12359-b1b770d"
+IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda13"
 
 # DEFAULTS:
 # --top-p 0.95
@@ -58,7 +57,7 @@ sudo docker run --name llama $D_OPTIONS -p 8080:8080 $IMAGE $LLM \
    --threads 10 \
    --batch-size 4096 \
    --ubatch-size 4096 \
-   --no-mmproj 1
+   --no-mmproj
 
 
 # https://huggingface.co/orcarouter/Qwen3.8-Flash-Next-Uncensored-GGUF
@@ -75,6 +74,19 @@ sudo docker run --name llama $D_OPTIONS -p 8080:8080 $IMAGE $LLM \
 # MTP not yet ready:  
 # https://github.com/ggml-org/llama.cpp/pull/30592
 
+# https://huggingface.co/orcarouter/Qwen3.8-27B-Uncensored-GGUF
+sudo docker run --name llama $D_OPTIONS -p 8080:8080 $IMAGE $LLM \
+   -hf orcarouter/Qwen3.8-27B-Uncensored-GGUF:Q8_0 \
+   --kv-unified-per-slot 190000 --parallel 4 --cache-type-k q8_0 --cache-type-v q8_0 \
+   --repeat-penalty 1.1 \
+   --cache-ram 65536 \
+   --threads 10 \
+   --batch-size 4096 \
+   --ubatch-size 4096 \
+   --no-mmproj \
+   --fit off \
+   --gpu-layers all \
+   --spec-type draft-mtp
 
 sudo docker logs -f llama
 
