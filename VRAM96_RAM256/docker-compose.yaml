@@ -3,7 +3,7 @@
 
 services:
   llama-router:
-    image: ghcr.io/ggml-org/llama.cpp:server-cuda13-v1.0.0-b12359-b1b770d
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda13
     container_name: dual-router
     devices:
       - "nvidia.com/gpu=all"

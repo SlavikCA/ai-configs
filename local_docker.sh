@@ -31,7 +31,7 @@ IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda13"
 # --temp 0.80
 # --min-p 0.05
 
-LLM="--host 0.0.0.0  --port 8080  --api-key fursov --top-k 20 --temp 1.0 --min-p 0.00"
+LLM="--host 0.0.0.0  --port 8080  --api-key fursov --temp 1.0"
 
 # https://huggingface.co/unsloth/Qwen3.8-27B-GGUF
 sudo docker run --name llama $D_OPTIONS -p 8080:8080 $IMAGE $LLM \
@@ -87,6 +87,16 @@ sudo docker run --name llama $D_OPTIONS -p 8080:8080 $IMAGE $LLM \
    --fit off \
    --gpu-layers all \
    --spec-type draft-mtp
+
+# https://huggingface.co/unsloth/medgemma-2-26B-A4B-it-GGUF
+sudo docker run --name llama $D_OPTIONS -p 8080:8080 $IMAGE $LLM \
+   -hf unsloth/medgemma-2-26B-A4B-it-GGUF:Q8_K_XL \
+   --ctx-size 120000 \
+   --threads 2 \
+   --fit off \
+   --top-k 64 \
+   --gpu-layers all
+# on 32GB VRAM, 120k context
 
 sudo docker logs -f llama
 
