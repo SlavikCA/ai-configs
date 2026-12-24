@@ -13,9 +13,7 @@ D_OPTIONS="-d \
 
 # nvidia-ctk cdi list
 
-sudo docker run $D_OPTIONS --name ubuntu24 \
-  nvidia/cuda:13.3.0-devel-ubuntu24.04 \
-  nvidia-smi -L
+LLM="--host 0.0.0.0  --port 8080  --api-key fursov --temp 1.0"
 
 IMAGE="ghcr.io/ggml-org/llama.cpp:server-cuda13"
 sudo docker pull $IMAGE
@@ -28,4 +26,7 @@ sudo docker pull $IMAGE
 # --presence_penalty 0.00
 # --repeat-penalty 1.00
 
-LLM="--host 0.0.0.0  --port 8080  --api-key fursov --temp 1.0"
+
+sudo docker run $D_OPTIONS --name ubuntu24 \
+  nvidia/cuda:13.3.0-devel-ubuntu24.04 \
+  nvidia-smi -L
